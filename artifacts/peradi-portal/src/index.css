@@ -62,31 +62,32 @@ body {
   box-shadow: 0 2px 8px rgba(0,0,0,.06);
 }
 
-/* Row 1 — Portal tabs (normal) */
+/* Row 1 — Portal tabs (box style) */
 .tabs-row1 {
   display: flex;
   justify-content: center;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 0 12px;
+  padding: 6px 12px;
+  gap: 5px;
   border-bottom: 1px solid var(--border);
 }
 .tabs-row1::-webkit-scrollbar { display: none; }
 
 .tab-btn {
   display: flex; align-items: center; gap: 4px;
-  padding: 8px 11px; border: none; background: none; cursor: pointer;
-  font-size: 12px; font-weight: 500; color: var(--text-muted);
-  border-radius: 6px; white-space: nowrap; transition: color .15s, background .15s;
+  padding: 7px 12px;
+  border: 1.5px solid rgba(0,188,212,0.30);
+  background: rgba(0,188,212,0.10);
+  cursor: pointer;
+  font-size: 12px; font-weight: 600; color: #1e293b;
+  border-radius: 7px; white-space: nowrap; transition: all .15s;
   font-family: inherit; position: relative;
 }
 .tab-btn i { font-size: 14px; }
-.tab-btn:hover { color: var(--navy); background: var(--bg); }
-.tab-btn.active { color: var(--navy); font-weight: 700; }
-.tab-btn.active::after {
-  content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
-  height: 2.5px; background: var(--navy); border-radius: 2px 2px 0 0;
-}
+.tab-btn:hover { background: rgba(0,188,212,0.18); border-color: rgba(0,188,212,0.5); color: var(--navy); }
+.tab-btn.active { color: var(--navy); font-weight: 700; background: rgba(0,188,212,0.22); border-color: var(--navy); box-shadow: 0 0 0 2px rgba(11,45,110,0.12); }
+.tab-btn.active::after { display: none; }
 
 /* Row 2 — e-MusCab tabs (menonjol) */
 .tabs-row2 {
@@ -193,6 +194,43 @@ body {
 .news-desc { font-size: 12px; color: var(--text-muted); }
 .hot-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); display: inline-block; animation: pulse 1.5s infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: .6; } }
+
+/* ── Alert urgent (blinking red) ── */
+.alert-urgent {
+  background: linear-gradient(135deg, #be123c 0%, #9f1239 100%);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 4px 24px rgba(190,18,60,0.45);
+  animation: alert-glow 2s ease-in-out infinite;
+  border: 2px solid rgba(255,255,255,0.25);
+}
+@keyframes alert-glow {
+  0%, 100% { box-shadow: 0 4px 24px rgba(190,18,60,0.45); }
+  50% { box-shadow: 0 6px 36px rgba(190,18,60,0.75), 0 0 0 5px rgba(190,18,60,0.18); }
+}
+
+/* ── Tab daftar kelap-kelip merah ── */
+@keyframes blink-red {
+  0%, 100% { background: rgba(190,18,60,1); border-color: #9f1239; color: #fff; box-shadow: 0 0 14px rgba(190,18,60,0.65); }
+  50% { background: rgba(190,18,60,0.22); border-color: rgba(190,18,60,0.7); color: #fff; box-shadow: none; }
+}
+.tab-muscab-daftar {
+  animation: blink-red 0.85s ease-in-out infinite !important;
+  border-color: #be123c !important;
+}
+.tab-muscab-daftar.tab-muscab-active {
+  animation: none !important;
+  background: var(--gold) !important;
+  color: var(--navy-dark) !important;
+  border-color: var(--gold) !important;
+}
 
 /* ── Gallery ── */
 .gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }

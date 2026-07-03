@@ -145,10 +145,15 @@ function Beranda({ onDaftar }: { onDaftar: () => void }) {
     <div>
       {/* Urgent registration alert */}
       <div className="alert-urgent" onClick={onDaftar} style={{ cursor: "pointer" }}>
-        <i className="ti ti-alert-triangle" style={{ fontSize: 20, flexShrink: 0 }} />
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 800, fontSize: 13 }}>PENTING — Pendaftaran Peserta MUSCAB II</div>
-          <div style={{ fontSize: 12, marginTop: 2, opacity: .9 }}>Batas akhir: 13 Juli 2026 · Klik untuk isi formulir pendaftaran →</div>
+        <i className="ti ti-alert-triangle" style={{ fontSize: 36 }} />
+        <div style={{ fontWeight: 900, fontSize: 17, letterSpacing: .3 }}>
+          ⚠ PENTING — Pendaftaran Peserta MUSCAB II
+        </div>
+        <div style={{ fontSize: 14, opacity: .93, fontWeight: 600 }}>
+          Batas akhir: <strong>13 Juli 2026</strong>
+        </div>
+        <div style={{ fontSize: 13, opacity: .85, marginTop: -2 }}>
+          Klik di sini untuk mengisi formulir pendaftaran →
         </div>
       </div>
 
@@ -1147,9 +1152,9 @@ const PORTAL_TABS = [
   { id: "lpj" as Tab,          label: "LPJ",          icon: "ti-report" },
 ];
 const MUSCAB_TABS = [
-  { id: "daftar" as Tab,   label: "Daftar Peserta",  icon: "ti-clipboard-list" },
-  { id: "kuorum" as Tab,   label: "Kuorum",           icon: "ti-users-group" },
-  { id: "hasil" as Tab,    label: "Rekapan Live",     icon: "ti-chart-bar" },
+  { id: "daftar" as Tab,   label: "Pendaftaran Peserta Muscab II",  icon: "ti-clipboard-list" },
+  { id: "kuorum" as Tab,   label: "Kuorum",                          icon: "ti-users-group" },
+  { id: "hasil" as Tab,    label: "Rekapan Live",                    icon: "ti-chart-bar" },
 ];
 
 export default function App() {
@@ -1195,10 +1200,13 @@ export default function App() {
         </div>
         <div className="tabs-row2">
           {MUSCAB_TABS.map(t => (
-            <button key={t.id} className={`tab-muscab ${tab === t.id ? "tab-muscab-active" : ""}`} onClick={() => setTab(t.id)}>
+            <button
+              key={t.id}
+              className={`tab-muscab ${t.id === "daftar" ? "tab-muscab-daftar" : ""} ${tab === t.id ? "tab-muscab-active" : ""}`}
+              onClick={() => setTab(t.id)}
+            >
               <i className={`ti ${t.icon}`} />
               <span>{t.label}</span>
-              {t.id === "daftar" && <span className="tab-badge-hot">DAFTAR</span>}
             </button>
           ))}
         </div>
