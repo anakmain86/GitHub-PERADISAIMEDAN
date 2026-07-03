@@ -1,0 +1,4 @@
+- [PERADI portal architecture](peradi-portal-arch.md) — monorepo structure, key libs, env vars, and permanent constraints for PERADI MUSCAB portal
+- [PERADI security fixes](peradi-security.md) — private object storage endpoint requires requireAdmin; error handling added to DB routes
+- [PERADI URL routing](peradi-url-routing.md) — useUrlTab() hook with normalisePath() utility; base-path stripping must use startsWith not replace; trailing slash handled
+- [PERADI multi-role admin](peradi-multi-role.md) — full_access/registrasi/keuangan/spectator roles; bcrypt DB auth; ensureSeedAdmin seeds from env vars; requireRole middleware

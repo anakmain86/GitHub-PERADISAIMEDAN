@@ -10,7 +10,378 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: Peserta
+    description: MUSCAB II participant registration.
+  - name: Admin
+    description: Admin authentication and participant management.
+  - name: Storage
+    description: Object storage upload and serving endpoints.
 paths:
+  /peserta:
+    post:
+      tags: [Peserta]
+      operationId: submitPeserta
+      summary: Submit a MUSCAB II participant registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PesertaInput"
+      responses:
+        "201":
+          description: Registration submitted.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Peserta"
+        "400":
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/login:
+    post:
+      tags: [Admin]
+      operationId: adminLogin
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminCredentials"
+      responses:
+        "200":
+          description: Login successful.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid credentials.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/logout:
+    post:
+      tags: [Admin]
+      operationId: adminLogout
+      summary: Admin logout
+      responses:
+        "204":
+          description: Logged out.
+  /admin/me:
+    get:
+      tags: [Admin]
+      operationId: adminMe
+      summary: Get current admin session status
+      responses:
+        "200":
+          description: Session status.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+  /admin/peserta:
+    get:
+      tags: [Admin]
+      operationId: listAdminPeserta
+      summary: List all participant registrations (admin only)
+      responses:
+        "200":
+          description: List of registrations.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Peserta"
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/peserta/{id}:
+    patch:
+      tags: [Admin]
+      operationId: updateAdminPeserta
+      summary: Update a participant's verification status (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PesertaUpdate"
+      responses:
+        "200":
+          description: Updated registration.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Peserta"
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/users:
+    get:
+      tags: [Admin]
+      operationId: listAdminUsers
+      summary: List all admin users (full_access only)
+      responses:
+        "200":
+          description: List of admin users.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AdminUser"
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    post:
+      tags: [Admin]
+      operationId: createAdminUser
+      summary: Create a new admin user (full_access only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserInput"
+      responses:
+        "201":
+          description: Admin user created.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "400":
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "409":
+          description: Username already exists.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /admin/users/{id}:
+    patch:
+      tags: [Admin]
+      operationId: updateAdminUser
+      summary: Update an admin user's role or password (full_access only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated admin user.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUser"
+        "400":
+          description: Invalid input.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+    delete:
+      tags: [Admin]
+      operationId: deleteAdminUser
+      summary: Delete an admin user (full_access only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Admin user deleted.
+        "401":
+          description: Not authenticated.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "403":
+          description: Not authorized.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+        "404":
+          description: Not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorEnvelope"
+  /storage/uploads/request-url:
+    post:
+      tags: [Storage]
+      operationId: requestUploadUrl
+      summary: Request a presigned URL for file upload
+      description: |
+        Returns a presigned GCS URL for direct upload. The client sends JSON
+        metadata here, then uploads the file directly to the returned URL.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadUrlRequest'
+      responses:
+        '200':
+          description: Presigned upload URL generated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadUrlResponse'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to generate upload URL.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/public-objects/{filePath}:
+    get:
+      tags: [Storage]
+      operationId: getPublicObject
+      summary: Serve a public asset from PUBLIC_OBJECT_SEARCH_PATHS
+      parameters:
+        - name: filePath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: File not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to serve public object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /storage/objects/{objectPath}:
+    get:
+      tags: [Storage]
+      operationId: getStorageObject
+      summary: Serve an object entity from PRIVATE_OBJECT_DIR
+      parameters:
+        - name: objectPath
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Object content streamed with correct Content-Type.
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Object not found.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Failed to serve object.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
   /healthz:
     get:
       operationId: healthCheck
@@ -33,4 +404,165 @@ components:
           type: string
       required:
         - status
+    Peserta:
+      type: object
+      required: [id, nama, nia, alamat, hp, email, statusNia, statusBayar, selfiePath, buktiPath, fotoKtaPath, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        nama:
+          type: string
+        nia:
+          type: string
+        alamat:
+          type: string
+        hp:
+          type: string
+        email:
+          type: string
+        statusNia:
+          type: string
+          enum: [pending, aktif, tidak_aktif]
+        statusBayar:
+          type: string
+          enum: [menunggu, terverifikasi, ditolak]
+        selfiePath:
+          type: string
+        buktiPath:
+          type: string
+        fotoKtaPath:
+          type: string
+        catatanAdmin:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PesertaInput:
+      type: object
+      required: [nama, nia, alamat, hp, email, selfiePath, buktiPath, fotoKtaPath]
+      properties:
+        nama:
+          type: string
+          minLength: 1
+        nia:
+          type: string
+          minLength: 1
+        alamat:
+          type: string
+          minLength: 1
+        hp:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        selfiePath:
+          type: string
+          minLength: 1
+        buktiPath:
+          type: string
+          minLength: 1
+        fotoKtaPath:
+          type: string
+          minLength: 1
+    PesertaUpdate:
+      type: object
+      properties:
+        statusNia:
+          type: string
+          enum: [pending, aktif, tidak_aktif]
+        statusBayar:
+          type: string
+          enum: [menunggu, terverifikasi, ditolak]
+        catatanAdmin:
+          type: string
+    AdminCredentials:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    AdminSession:
+      type: object
+      required: [authenticated]
+      properties:
+        authenticated:
+          type: boolean
+        username:
+          type: string
+        role:
+          type: string
+          enum: [full_access, registrasi, keuangan, spectator]
+    AdminUser:
+      type: object
+      required: [id, username, role, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        role:
+          type: string
+          enum: [full_access, registrasi, keuangan, spectator]
+        createdAt:
+          type: string
+          format: date-time
+    AdminUserInput:
+      type: object
+      required: [username, password, role]
+      properties:
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [full_access, registrasi, keuangan, spectator]
+    AdminUserUpdate:
+      type: object
+      properties:
+        password:
+          type: string
+          minLength: 6
+        role:
+          type: string
+          enum: [full_access, registrasi, keuangan, spectator]
+    UploadUrlRequest:
+      type: object
+      required: [name, size, contentType]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        size:
+          type: integer
+          minimum: 1
+        contentType:
+          type: string
+          minLength: 1
+    UploadUrlResponse:
+      type: object
+      required: [uploadURL, objectPath]
+      properties:
+        uploadURL:
+          type: string
+          format: uri
+        objectPath:
+          type: string
+        metadata:
+          $ref: '#/components/schemas/UploadUrlRequest'
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
 
