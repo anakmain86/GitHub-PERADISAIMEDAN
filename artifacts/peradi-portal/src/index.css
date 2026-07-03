@@ -143,6 +143,15 @@ body {
 .sec-hdr h2 { font-size: 15px; font-weight: 700; color: var(--navy); }
 .sec-hdr span { font-size: 12px; color: var(--text-muted); margin-left: auto; }
 
+.rekapan-live-title {
+  color: #16a34a !important;
+  animation: rekapan-blink 1.2s ease-in-out infinite;
+}
+@keyframes rekapan-blink {
+  0%, 100% { opacity: 1; text-shadow: 0 0 8px rgba(22,163,74,.6); }
+  50% { opacity: 0.35; text-shadow: none; }
+}
+
 /* ── Card ── */
 .card { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); padding: 14px; margin-bottom: 12px; }
 .card-flat { background: var(--surface2); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 12px; }

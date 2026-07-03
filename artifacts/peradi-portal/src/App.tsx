@@ -15,11 +15,11 @@ const MUSCAB_HARI = "Sabtu";
 /* ─── DATA ─────────────────────────────────────────────────────────── */
 const KETUA = [
   { id: 1, name: "Irwan, S.H.", nia: "24.10136", ini: "IR" },
-  { id: 2, name: "Supriono, S.H.", nia: "24.10740", ini: "SP" },
+  { id: 2, name: "Fauzan Hakim, S.H., M.H.", nia: "24.10892", ini: "FH" },
 ];
 const SEKJEND = [
-  { id: 1, name: "Endang Surya, S.H.", nia: "23.10315", ini: "ES" },
-  { id: 2, name: "Hotman Paris Sitompul, S.H.", nia: "terdaftar", ini: "HP" },
+  { id: 1, name: "Rizky Pratama, S.H.", nia: "23.10481", ini: "RP" },
+  { id: 2, name: "Dewi Sartika Lubis, S.H., M.H.", nia: "23.10754", ini: "DS" },
 ];
 const BERITA = [
   { id: 0, tgl: "1 Jul 2026", cat: "PENTING", judul: "⚠ WAJIB: Formulir Pendaftaran Peserta MUSCAB II", isi: "Seluruh anggota yang akan menghadiri MUSCAB II DPC PERADI SAI Medan WAJIB mengisi formulir pendaftaran di menu \"Daftar Peserta\" dan upload bukti transfer pembayaran. Batas akhir pendaftaran: 13 Juli 2026. Peserta yang tidak mendaftar tidak dapat mengikuti MUSCAB.", hot: true },
@@ -919,7 +919,10 @@ function Hasil() {
 
   return (
     <div>
-      <div className="sec-hdr"><i className="ti ti-chart-bar" /><h2>REKAPAN LIVE</h2></div>
+      <div className="sec-hdr">
+        <i className="ti ti-chart-bar" style={{ color: "#16a34a" }} />
+        <h2 className="rekapan-live-title">REKAPAN LIVE</h2>
+      </div>
 
       <div style={{ background: `linear-gradient(135deg, ${N} 0%, #1a4a8e 100%)`, borderRadius: 16, padding: "28px 24px", marginBottom: 20, textAlign: "center", position: "relative", overflow: "hidden", boxShadow: "0 8px 32px rgba(11,45,110,.3)" }}>
         <div style={{ position: "absolute", top: -30, right: -30, width: 140, height: 140, borderRadius: "50%", border: "30px solid rgba(201,162,39,.15)" }} />
