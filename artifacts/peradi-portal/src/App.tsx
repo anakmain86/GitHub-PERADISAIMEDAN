@@ -863,20 +863,6 @@ function Kuorum() {
 
 /* ─── HASIL / REKAPAN LIVE ──────────────────────────────────────────── */
 
-function parseSheetCSV(csv: string, ketuaNames: string[], sekjendNames: string[]): { vK: number[]; vS: number[] } {
-  const lines = csv.trim().split("\n").slice(1);
-  const vK = ketuaNames.map(() => 0);
-  const vS = sekjendNames.map(() => 0);
-  for (const line of lines) {
-    const cols = line.split(",").map(c => c.replace(/^"|"$/g, "").trim());
-    const ki = ketuaNames.findIndex(n => cols[1]?.toLowerCase().includes(n.split(" ")[0].toLowerCase()));
-    const si = sekjendNames.findIndex(n => cols[2]?.toLowerCase().includes(n.split(" ")[0].toLowerCase()));
-    if (ki >= 0) vK[ki]++;
-    if (si >= 0) vS[si]++;
-  }
-  return { vK, vS };
-}
-
 function Hasil() {
   const [certFor, setCertFor] = useState<{ name: string; jabatan: string } | null>(null);
 

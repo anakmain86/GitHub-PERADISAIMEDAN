@@ -35,7 +35,7 @@ router.get("/stats", async (req: Request, res: Response) => {
     const [[{ calon }], [{ peserta }]] = await Promise.all([
       db.select({ calon: count() }).from(pesertaMuscabTable),
       db.select({ peserta: count() }).from(pesertaMuscabTable)
-        .where(eq(pesertaMuscabTable.statusBayar, "lunas")),
+        .where(eq(pesertaMuscabTable.statusBayar, "terverifikasi")),
     ]);
     res.json({ calon: Number(calon), peserta: Number(peserta) });
   } catch (error) {

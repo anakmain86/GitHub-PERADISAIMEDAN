@@ -27,3 +27,15 @@ description: Monorepo structure, key libs, env vars, and permanent constraints f
 - URL routing via `useUrlTab()` hook (pushState) in App.tsx
 - `/admin` handled in `main.tsx` → mounts AdminPanel
 - Deep links work: `/daftar`, `/pengumuman`, `/agenda`, `/tata-tertib`, `/dokumen`, `/lpj`, `/kuorum`, `/hasil`
+
+## peserta_muscab table columns (as of last DB push)
+- id, nama, nia, alamat, hp, email
+- statusNia (pending/aktif/tidak_aktif), statusBayar (menunggu/terverifikasi/ditolak)
+- hadir (boolean, default false) — for hari-H check-in
+- selfiePath, buktiPath, fotoKtaPath, catatanAdmin, createdAt, updatedAt
+
+## Rekapan Live page (/hasil)
+- Vote counts are STATIC MOCK DATA in App.tsx (KETUA: [72,48], SEKJEND: [65,55])
+- Candidates: KETUA=[Irwan S.H., Fauzan Hakim S.H.M.H.], SEKJEND=[Rizky Pratama S.H., Dewi Sartika Lubis S.H.M.H.]
+- parseSheetCSV function was removed — Google Sheets integration no longer exists
+- Pending: real-time vote input from admin panel (not yet built)
