@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import { SubmitPesertaBody, SubmitPesertaResponse } from "@workspace/api-zod";
 import { db, pesertaMuscabTable } from "@workspace/db";
 import { checkNiaStatus } from "../lib/niaVerification";
+import { count, eq } from "drizzle-orm";
 
 const router: IRouter = Router();
 
@@ -26,6 +27,20 @@ router.post("/peserta", async (req: Request, res: Response) => {
   } catch (error) {
     req.log.error({ err: error }, "Error inserting peserta");
     res.status(500).json({ error: "Gagal menyimpan data pendaftaran" });
+  }
+});
+
+router.get("/stats", async (req: Request, res: Response) => {
+  try {
+    const [[{ calon }], [{ peserta }]] = await Promise.all([
+      db.select({ calon: count() }).from(pesertaMuscabTable),
+      db.select({ peserta: count() }).from(pesertaMuscabTable)
+        .where(eq(pesertaMuscabTable.statusBayar, "lunas")),
+    ]);
+    res.json({ calon: Number(calon), peserta: Number(peserta) });
+  } catch (error) {
+    req.log.error({ err: error }, "Error fetching stats");
+    res.status(500).json({ error: "Gagal mengambil statistik" });
   }
 });
 

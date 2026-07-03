@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useUpload } from "@workspace/object-storage-web";
 import { useSubmitPeserta } from "@workspace/api-client-react";
 import logoPeradi from "/logo-peradi.png";
@@ -131,6 +131,28 @@ const RUNDOWN = [
   { waktu: "17.00", sesi: "Selesai", ket: "Ramah-tamah" },
 ];
 
+/* ─── LIVE STATS HOOK ────────────────────────────────────────────────── */
+interface LiveStats { calon: number; peserta: number; }
+
+function useLiveStats(intervalMs = 30_000): LiveStats {
+  const [stats, setStats] = useState<LiveStats>({ calon: 0, peserta: 0 });
+
+  const fetch_ = useCallback(() => {
+    fetch("/api/stats")
+      .then(r => r.ok ? r.json() : null)
+      .then((d: LiveStats | null) => { if (d) setStats(d); })
+      .catch(() => {/* silent — will retry on next interval */});
+  }, []);
+
+  useEffect(() => {
+    fetch_();
+    const id = setInterval(fetch_, intervalMs);
+    return () => clearInterval(id);
+  }, [fetch_, intervalMs]);
+
+  return stats;
+}
+
 /* ─── UI PRIMITIVES ──────────────────────────────────────────────────── */
 function Av({ ini, size = "sm", color = N }: { ini: string; size?: "sm" | "lg"; color?: string }) {
   return <div className={`av ${size === "lg" ? "av-lg" : ""}`} style={{ background: color }}>{ini}</div>;
@@ -141,6 +163,7 @@ function Bdg({ cat }: { cat: string }) {
 
 /* ─── BERANDA ────────────────────────────────────────────────────────── */
 function Beranda({ onDaftar }: { onDaftar: () => void }) {
+  const stats = useLiveStats();
   return (
     <div>
       {/* Urgent registration alert */}
@@ -167,10 +190,22 @@ function Beranda({ onDaftar }: { onDaftar: () => void }) {
       </div>
 
       <div className="stats">
-        <div className="stat-box"><div className="stat-num">120</div><div className="stat-lbl">Anggota Aktif</div></div>
-        <div className="stat-box"><div className="stat-num">18</div><div className="stat-lbl">Program Kerja</div></div>
-        <div className="stat-box"><div className="stat-num">4</div><div className="stat-lbl">Tahun Periode</div></div>
-        <div className="stat-box"><div className="stat-num">2</div><div className="stat-lbl">Calon Ketua</div></div>
+        <div className="stat-box">
+          <div className="stat-num">900<span style={{ fontSize: 16 }}>++</span></div>
+          <div className="stat-lbl">Anggota PERADI SAI Medan</div>
+        </div>
+        <div className="stat-box stat-live">
+          <div className="stat-live-dot" />
+          <div className="stat-num">{stats.calon}</div>
+          <div className="stat-lbl">Calon Peserta</div>
+          <div className="stat-live-label">LIVE</div>
+        </div>
+        <div className="stat-box stat-live stat-live-green">
+          <div className="stat-live-dot stat-live-dot-green" />
+          <div className="stat-num" style={{ color: "#15803d" }}>{stats.peserta}</div>
+          <div className="stat-lbl">Peserta MUSCAB</div>
+          <div className="stat-live-label stat-live-label-green">LIVE</div>
+        </div>
       </div>
 
       {/* Info Muscab */}
