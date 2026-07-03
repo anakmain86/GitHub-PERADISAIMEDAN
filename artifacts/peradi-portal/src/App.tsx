@@ -919,9 +919,11 @@ function Hasil() {
 
   return (
     <div>
-      <div className="sec-hdr">
-        <i className="ti ti-chart-bar" style={{ color: "#16a34a" }} />
-        <h2 className="rekapan-live-title">REKAPAN LIVE</h2>
+      <div style={{ textAlign: "center", marginBottom: 16 }}>
+        <h2 className="rekapan-live-title" style={{ fontSize: 28, letterSpacing: 4 }}>
+          <i className="ti ti-chart-bar" style={{ color: "#16a34a", marginRight: 10, fontSize: 26 }} />
+          REKAPAN LIVE
+        </h2>
       </div>
 
       <div style={{ background: `linear-gradient(135deg, ${N} 0%, #1a4a8e 100%)`, borderRadius: 16, padding: "28px 24px", marginBottom: 20, textAlign: "center", position: "relative", overflow: "hidden", boxShadow: "0 8px 32px rgba(11,45,110,.3)" }}>
