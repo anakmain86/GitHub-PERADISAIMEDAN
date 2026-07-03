@@ -342,6 +342,92 @@ function AdminUsersPanel({ currentUsername }: { currentUsername: string }) {
   );
 }
 
+function TandaiHadir() {
+  const { data: pesertaList, isLoading } = useListAdminPeserta();
+  const update = useUpdateAdminPeserta();
+  const queryClient = useQueryClient();
+  const [q, setQ] = useState("");
+
+  const filtered = (pesertaList ?? []).filter(p => {
+    if (!q.trim()) return true;
+    const kw = q.toLowerCase();
+    return p.nama.toLowerCase().includes(kw) || p.nia.toLowerCase().includes(kw);
+  });
+
+  const totalHadir = (pesertaList ?? []).filter(p => p.hadir).length;
+
+  const toggleHadir = async (p: Peserta) => {
+    await update.mutateAsync({ id: p.id, data: { hadir: !p.hadir } });
+    queryClient.invalidateQueries({ queryKey: getListAdminPesertaQueryKey() });
+  };
+
+  return (
+    <div>
+      <div className="sec-hdr"><i className="ti ti-qrcode" /><h2>Tandai Hadir</h2></div>
+
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+        <div style={{ flex: 1, background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px", textAlign: "center", minWidth: 100 }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: N }}>{totalHadir}</div>
+          <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>Sudah Hadir</div>
+        </div>
+        <div style={{ flex: 1, background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px", textAlign: "center", minWidth: 100 }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "#b45309" }}>{(pesertaList ?? []).length - totalHadir}</div>
+          <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>Belum Hadir</div>
+        </div>
+        <div style={{ flex: 1, background: "#fff", border: "1px solid var(--border)", borderRadius: 10, padding: "12px 16px", textAlign: "center", minWidth: 100 }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "#15803d" }}>{(pesertaList ?? []).length}</div>
+          <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>Total Peserta</div>
+        </div>
+      </div>
+
+      <div className="checkin-search">
+        <input
+          placeholder="Cari nama atau NIA..."
+          value={q}
+          onChange={e => setQ(e.target.value)}
+          autoFocus
+        />
+        {q && (
+          <button className="btn" style={{ fontSize: 12 }} onClick={() => setQ("")}>
+            <i className="ti ti-x" />
+          </button>
+        )}
+      </div>
+
+      {isLoading && <div style={{ textAlign: "center", padding: 40, color: "#94a3b8" }}>Memuat data...</div>}
+      {!isLoading && filtered.length === 0 && (
+        <div style={{ textAlign: "center", padding: 40, color: "#94a3b8" }}>
+          {q ? "Peserta tidak ditemukan." : "Belum ada pendaftaran."}
+        </div>
+      )}
+
+      {filtered.map(p => (
+        <div key={p.id} className="member-row" style={{ background: p.hadir ? "#f0fdf4" : undefined, borderColor: p.hadir ? "#86efac" : undefined }}>
+          <button
+            className={`chk-btn ${p.hadir ? "on" : ""}`}
+            onClick={() => toggleHadir(p)}
+            title={p.hadir ? "Tandai Belum Hadir" : "Tandai Hadir"}
+          >
+            {p.hadir && <i className="ti ti-check" />}
+          </button>
+          <div className="member-info">
+            <div className="member-name" style={{ color: p.hadir ? "#15803d" : N }}>{p.nama}</div>
+            <div className="member-nia">NIA: {p.nia} · {p.hp}</div>
+          </div>
+          <div>
+            {p.statusBayar === "terverifikasi"
+              ? <span style={{ background: "#f0fdf4", color: "#15803d", padding: "2px 8px", borderRadius: 999, fontSize: 10, fontWeight: 700 }}>Lunas</span>
+              : p.statusBayar === "ditolak"
+                ? <span style={{ background: "#fef2f2", color: "#b91c1c", padding: "2px 8px", borderRadius: 999, fontSize: 10, fontWeight: 700 }}>Ditolak</span>
+                : <span style={{ background: "#fffbeb", color: "#b45309", padding: "2px 8px", borderRadius: 999, fontSize: 10, fontWeight: 700 }}>Menunggu</span>
+            }
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Dashboard({
   username,
   role,
@@ -354,7 +440,7 @@ function Dashboard({
   const { data: pesertaList, isLoading } = useListAdminPeserta();
   const logout = useAdminLogout();
   const [filter, setFilter] = useState<"semua" | "menunggu" | "terverifikasi" | "ditolak">("semua");
-  const [view, setView] = useState<"peserta" | "admin">("peserta");
+  const [view, setView] = useState<"peserta" | "hadir" | "admin">("peserta");
 
   const handleLogout = async () => {
     await logout.mutateAsync();
@@ -362,6 +448,8 @@ function Dashboard({
   };
 
   const filtered = (pesertaList ?? []).filter(p => filter === "semua" || p.statusBayar === filter);
+
+  const canHadir = role === "full_access" || role === "registrasi";
 
   return (
     <div style={{ minHeight: "100vh", background: "#f8fafc" }}>
@@ -378,19 +466,28 @@ function Dashboard({
       </header>
 
       <main className="content" style={{ maxWidth: 720, margin: "0 auto" }}>
-        {role === "full_access" && (
-          <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+        {(role === "full_access" || canHadir) && (
+          <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
             <button className={`tab-btn ${view === "peserta" ? "active" : ""}`} onClick={() => setView("peserta")}>
               <i className="ti ti-list-check" />Peserta
             </button>
-            <button className={`tab-btn ${view === "admin" ? "active" : ""}`} onClick={() => setView("admin")}>
-              <i className="ti ti-users" />Kelola Admin
-            </button>
+            {canHadir && (
+              <button className={`tab-btn ${view === "hadir" ? "active" : ""}`} onClick={() => setView("hadir")}>
+                <i className="ti ti-qrcode" />Tandai Hadir
+              </button>
+            )}
+            {role === "full_access" && (
+              <button className={`tab-btn ${view === "admin" ? "active" : ""}`} onClick={() => setView("admin")}>
+                <i className="ti ti-users" />Kelola Admin
+              </button>
+            )}
           </div>
         )}
 
         {view === "admin" && role === "full_access" ? (
           <AdminUsersPanel currentUsername={username} />
+        ) : view === "hadir" && canHadir ? (
+          <TandaiHadir />
         ) : (
           <>
             <div className="sec-hdr"><i className="ti ti-list-check" /><h2>Daftar Peserta ({pesertaList?.length ?? 0})</h2></div>

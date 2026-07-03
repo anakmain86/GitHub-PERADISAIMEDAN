@@ -36,6 +36,7 @@ export interface Peserta {
   email: string;
   statusNia: PesertaStatusNia;
   statusBayar: PesertaStatusBayar;
+  hadir: boolean;
   selfiePath: string;
   buktiPath: string;
   fotoKtaPath: string;
@@ -83,6 +84,7 @@ export const PesertaUpdateStatusBayar = {
 export interface PesertaUpdate {
   statusNia?: PesertaUpdateStatusNia;
   statusBayar?: PesertaUpdateStatusBayar;
+  hadir?: boolean;
   catatanAdmin?: string;
 }
 

@@ -11,5 +11,6 @@ import type { PesertaUpdateStatusNia } from './pesertaUpdateStatusNia';
 export interface PesertaUpdate {
   statusNia?: PesertaUpdateStatusNia;
   statusBayar?: PesertaUpdateStatusBayar;
+  hadir?: boolean;
   catatanAdmin?: string;
 }

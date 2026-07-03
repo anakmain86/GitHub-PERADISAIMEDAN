@@ -40,6 +40,7 @@ export const SubmitPesertaResponse = zod.object({
   "email": zod.string(),
   "statusNia": zod.enum(['pending', 'aktif', 'tidak_aktif']),
   "statusBayar": zod.enum(['menunggu', 'terverifikasi', 'ditolak']),
+  "hadir": zod.boolean(),
   "selfiePath": zod.string(),
   "buktiPath": zod.string(),
   "fotoKtaPath": zod.string(),
@@ -92,6 +93,7 @@ export const ListAdminPesertaResponseItem = zod.object({
   "email": zod.string(),
   "statusNia": zod.enum(['pending', 'aktif', 'tidak_aktif']),
   "statusBayar": zod.enum(['menunggu', 'terverifikasi', 'ditolak']),
+  "hadir": zod.boolean(),
   "selfiePath": zod.string(),
   "buktiPath": zod.string(),
   "fotoKtaPath": zod.string(),
@@ -112,6 +114,7 @@ export const UpdateAdminPesertaParams = zod.object({
 export const UpdateAdminPesertaBody = zod.object({
   "statusNia": zod.enum(['pending', 'aktif', 'tidak_aktif']).optional(),
   "statusBayar": zod.enum(['menunggu', 'terverifikasi', 'ditolak']).optional(),
+  "hadir": zod.boolean().optional(),
   "catatanAdmin": zod.string().optional()
 })
 
@@ -124,6 +127,7 @@ export const UpdateAdminPesertaResponse = zod.object({
   "email": zod.string(),
   "statusNia": zod.enum(['pending', 'aktif', 'tidak_aktif']),
   "statusBayar": zod.enum(['menunggu', 'terverifikasi', 'ditolak']),
+  "hadir": zod.boolean(),
   "selfiePath": zod.string(),
   "buktiPath": zod.string(),
   "fotoKtaPath": zod.string(),

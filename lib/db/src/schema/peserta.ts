@@ -1,4 +1,4 @@
-import { pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -11,6 +11,7 @@ export const pesertaMuscabTable = pgTable("peserta_muscab", {
   email: text("email").notNull(),
   statusNia: text("status_nia").notNull().default("pending"),
   statusBayar: text("status_bayar").notNull().default("menunggu"),
+  hadir: boolean("hadir").notNull().default(false),
   selfiePath: text("selfie_path").notNull(),
   buktiPath: text("bukti_path").notNull(),
   fotoKtaPath: text("foto_kta_path").notNull(),
@@ -26,6 +27,7 @@ export const insertPesertaSchema = createInsertSchema(pesertaMuscabTable).omit({
   id: true,
   statusNia: true,
   statusBayar: true,
+  hadir: true,
   catatanAdmin: true,
   createdAt: true,
   updatedAt: true,

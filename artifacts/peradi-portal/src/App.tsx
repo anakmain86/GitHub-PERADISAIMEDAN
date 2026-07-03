@@ -862,7 +862,6 @@ function Kuorum() {
 }
 
 /* ─── HASIL / REKAPAN LIVE ──────────────────────────────────────────── */
-type LiveMode = "demo" | "sheets";
 
 function parseSheetCSV(csv: string, ketuaNames: string[], sekjendNames: string[]): { vK: number[]; vS: number[] } {
   const lines = csv.trim().split("\n").slice(1);
@@ -879,43 +878,10 @@ function parseSheetCSV(csv: string, ketuaNames: string[], sekjendNames: string[]
 }
 
 function Hasil() {
-  const [mode, setMode] = useState<LiveMode>("demo");
-  const [sheetUrl, setSheetUrl] = useState("");
-  const [sheetInput, setSheetInput] = useState("");
-  const [fetchStatus, setFetchStatus] = useState<"idle"|"loading"|"ok"|"error">("idle");
-  const [liveVotesK, setLiveVotesK] = useState<number[]>([72, 48]);
-  const [liveVotesS, setLiveVotesS] = useState<number[]>([65, 55]);
-  const [lastFetch, setLastFetch] = useState<string>("");
   const [certFor, setCertFor] = useState<{ name: string; jabatan: string } | null>(null);
 
-  const ketuaNames = KETUA.map(k => k.name);
-  const sekjendNames = SEKJEND.map(s => s.name);
-
-  const fetchSheet = async (url: string) => {
-    setFetchStatus("loading");
-    try {
-      let csvUrl = url;
-      const match = url.match(/\/spreadsheets\/d\/([^/]+)/);
-      if (match) csvUrl = `https://docs.google.com/spreadsheets/d/${match[1]}/export?format=csv&gid=0`;
-      const res = await fetch(csvUrl);
-      if (!res.ok) throw new Error("Gagal ambil data");
-      const csv = await res.text();
-      const { vK, vS } = parseSheetCSV(csv, ketuaNames, sekjendNames);
-      setLiveVotesK(vK); setLiveVotesS(vS);
-      setFetchStatus("ok");
-      setLastFetch(new Date().toLocaleTimeString("id-ID"));
-    } catch { setFetchStatus("error"); }
-  };
-
-  useEffect(() => {
-    if (mode !== "sheets" || !sheetUrl) return;
-    fetchSheet(sheetUrl);
-    const iv = setInterval(() => fetchSheet(sheetUrl), 30000);
-    return () => clearInterval(iv);
-  }, [mode, sheetUrl]);
-
-  const votesK = mode === "sheets" ? liveVotesK : [72, 48];
-  const votesS = mode === "sheets" ? liveVotesS : [65, 55];
+  const votesK = [72, 48];
+  const votesS = [65, 55];
   const totalK = votesK.reduce((a, b) => a + b, 0);
   const totalS = votesS.reduce((a, b) => a + b, 0);
   const winnerK = KETUA[votesK.indexOf(Math.max(...votesK))];
@@ -953,33 +919,7 @@ function Hasil() {
 
   return (
     <div>
-      <div className="sec-hdr"><i className="ti ti-chart-bar" /><h2>Rekap & Hasil Musyawarah</h2></div>
-
-      <div className="card mb16" style={{ padding: "14px 16px" }}>
-        <div style={{ fontSize: 11, fontWeight: 700, color: "var(--text-muted)", letterSpacing: .5, textTransform: "uppercase", marginBottom: 10 }}>Sumber Data</div>
-        <div style={{ display: "flex", gap: 8, marginBottom: mode === "sheets" ? 12 : 0 }}>
-          <button onClick={() => setMode("demo")} style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `2px solid ${mode === "demo" ? N : "var(--border)"}`, background: mode === "demo" ? N : "var(--surface)", color: mode === "demo" ? "#fff" : "var(--text-muted)", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit", transition: "all .15s" }}>
-            <i className="ti ti-chart-bar" style={{ marginRight: 4 }} />Demo (Data Mock)
-          </button>
-          <button onClick={() => setMode("sheets")} style={{ flex: 1, padding: "8px 10px", borderRadius: 8, border: `2px solid ${mode === "sheets" ? "#16a34a" : "var(--border)"}`, background: mode === "sheets" ? "#16a34a" : "var(--surface)", color: mode === "sheets" ? "#fff" : "var(--text-muted)", fontWeight: 700, fontSize: 12, cursor: "pointer", fontFamily: "inherit", transition: "all .15s" }}>
-            <i className="ti ti-table" style={{ marginRight: 4 }} />Google Sheets (Live)
-          </button>
-        </div>
-        {mode === "sheets" && (
-          <div>
-            <div style={{ fontSize: 11, color: "var(--text-muted)", marginBottom: 6 }}>Paste URL Google Sheets yang sudah di-publish (File → Share → Publish to web)</div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input style={{ flex: 1, padding: "8px 12px", border: "1px solid var(--border)", borderRadius: 8, fontSize: 12, fontFamily: "inherit", outline: "none" }} placeholder="https://docs.google.com/spreadsheets/d/…" value={sheetInput} onChange={e => setSheetInput(e.target.value)} />
-              <button className="btn btn-primary" style={{ whiteSpace: "nowrap", fontSize: 12 }} onClick={() => { setSheetUrl(sheetInput); }} disabled={!sheetInput.trim()}>
-                <i className="ti ti-refresh" />Hubungkan
-              </button>
-            </div>
-            {fetchStatus === "loading" && <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 6 }}>⏳ Mengambil data...</div>}
-            {fetchStatus === "ok" && <div style={{ fontSize: 11, color: "#16a34a", marginTop: 6 }}>✓ Data berhasil dimuat · {lastFetch} · Auto-refresh 30 detik</div>}
-            {fetchStatus === "error" && <div style={{ fontSize: 11, color: "#be123c", marginTop: 6 }}>✗ Gagal ambil data. Pastikan Sheet sudah di-publish ke publik.</div>}
-          </div>
-        )}
-      </div>
+      <div className="sec-hdr"><i className="ti ti-chart-bar" /><h2>REKAPAN LIVE</h2></div>
 
       <div style={{ background: `linear-gradient(135deg, ${N} 0%, #1a4a8e 100%)`, borderRadius: 16, padding: "28px 24px", marginBottom: 20, textAlign: "center", position: "relative", overflow: "hidden", boxShadow: "0 8px 32px rgba(11,45,110,.3)" }}>
         <div style={{ position: "absolute", top: -30, right: -30, width: 140, height: 140, borderRadius: "50%", border: "30px solid rgba(201,162,39,.15)" }} />

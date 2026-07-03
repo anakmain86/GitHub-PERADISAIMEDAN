@@ -406,7 +406,7 @@ components:
         - status
     Peserta:
       type: object
-      required: [id, nama, nia, alamat, hp, email, statusNia, statusBayar, selfiePath, buktiPath, fotoKtaPath, createdAt, updatedAt]
+      required: [id, nama, nia, alamat, hp, email, statusNia, statusBayar, hadir, selfiePath, buktiPath, fotoKtaPath, createdAt, updatedAt]
       properties:
         id:
           type: integer
@@ -426,6 +426,8 @@ components:
         statusBayar:
           type: string
           enum: [menunggu, terverifikasi, ditolak]
+        hadir:
+          type: boolean
         selfiePath:
           type: string
         buktiPath:
@@ -478,6 +480,8 @@ components:
         statusBayar:
           type: string
           enum: [menunggu, terverifikasi, ditolak]
+        hadir:
+          type: boolean
         catatanAdmin:
           type: string
     AdminCredentials:

@@ -17,6 +17,7 @@ export interface Peserta {
   email: string;
   statusNia: PesertaStatusNia;
   statusBayar: PesertaStatusBayar;
+  hadir: boolean;
   selfiePath: string;
   buktiPath: string;
   fotoKtaPath: string;
